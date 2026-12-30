@@ -1,0 +1,62 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.16">
+  <POU Name="FB_WriteRegisterExample" Id="{53fe71d6-d345-4933-abf1-fd92fc4b3e75}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_WriteRegisterExample
+VAR
+	fbMBWriteSingleReg : FB_MBWriteSingleReg;
+	nWriteValue : INT;
+
+	fbTrigger : R_TRIG;
+	eWriteState : (WAIT, TRIGGER, WRITE);
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[fbTrigger();
+IF fbTrigger.Q THEN
+	IF eWriteState = WAIT THEN 
+		eWriteState := TRIGGER;
+	END_IF
+END_IF
+CASE eWriteState OF
+	WAIT :
+		// do nothing
+	
+	TRIGGER :
+		fbMBWriteSingleReg(
+			sIPAddr:= '10.0.0.4', 
+			nTCPPort:= 502, 
+			nUnitID:= 16#FF, 
+			nMBAddr:= 0, 
+			nValue:= TO_WORD(nWriteValue), 
+			bExecute:= TRUE, 
+			tTimeout:= , 
+			bBusy=> , 
+			bError=> , 
+			nErrId=> );
+	
+		eWriteState := WRITE;
+			
+	WRITE :
+		fbMBWriteSingleReg(bExecute := FALSE);
+		IF NOT fbMBWriteSingleReg.bBusy OR fbMBWriteSingleReg.bError THEN
+			eWriteState := WAIT;
+		END_IF
+END_CASE]]></ST>
+    </Implementation>
+    <LineIds Name="FB_WriteRegisterExample">
+      <LineId Id="56" Count="0" />
+      <LineId Id="45" Count="1" />
+      <LineId Id="48" Count="1" />
+      <LineId Id="47" Count="0" />
+      <LineId Id="28" Count="1" />
+      <LineId Id="31" Count="1" />
+      <LineId Id="41" Count="0" />
+      <LineId Id="59" Count="9" />
+      <LineId Id="58" Count="0" />
+      <LineId Id="38" Count="0" />
+      <LineId Id="50" Count="1" />
+      <LineId Id="39" Count="1" />
+      <LineId Id="52" Count="2" />
+      <LineId Id="42" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>
