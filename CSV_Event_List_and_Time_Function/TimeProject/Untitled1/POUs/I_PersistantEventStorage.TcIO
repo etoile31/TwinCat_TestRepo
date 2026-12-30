@@ -1,0 +1,14 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.16">
+  <Itf Name="I_PersistantEventStorage" Id="{0b7f39f9-c67b-4f1b-be25-7a016a111c78}">
+    <Declaration><![CDATA[INTERFACE I_PersistantEventStorage
+]]></Declaration>
+    <Method Name="StoreEvent" Id="{d55d1536-c4b1-468b-9054-87c6b0586e82}">
+      <Declaration><![CDATA[METHOD StoreEvent
+VAR_INPUT
+	stEvent : ST_EVENT;
+END_VAR
+]]></Declaration>
+    </Method>
+  </Itf>
+</TcPlcObject>

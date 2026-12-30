@@ -1,0 +1,34 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.16">
+  <POU Name="MAIN" Id="{34b78c74-c3e3-4293-a594-ef149c0d882a}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN
+VAR
+	//stThisIsOutFirstInstanceOfAStructure : ST_Event;
+	bBoolean : BOOL := FALSE;
+	
+	eEventType1 : E_EventType := E_EventType.Alarm;
+	eEventSeverity1 : TcEventSeverity := TcEventSeverity.Error;
+	nEventIdentity1 : UDINT := 42;
+	sEventText1 : STRING(255) := 'This is a scary event';
+
+	CsvPersistantEventStorage : FB_CsvPersistantEventStorage;
+	EventLogger : EventLogger(CsvPersistantEventStorage);
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF bBoolean THEN
+	EventLogger.AddEvent(eEventType1, eEventSeverity1, nEventIdentity1, sEventText1);
+	bBoolean := FALSE;
+END_IF
+
+CsvPersistantEventStorage();]]></ST>
+    </Implementation>
+    <LineIds Name="MAIN">
+      <LineId Id="2" Count="0" />
+      <LineId Id="25" Count="0" />
+      <LineId Id="23" Count="1" />
+      <LineId Id="29" Count="0" />
+      <LineId Id="28" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

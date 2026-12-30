@@ -1,0 +1,161 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.16">
+  <POU Name="FB_CsvPersistantEventStorage" Id="{b660bea1-753d-4846-83a6-67f12397db85}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_CsvPersistantEventStorage IMPLEMENTS I_PersistantEventStorage
+VAR
+	fbFileOpen : FB_FileOpen := (sPathName := 'c:/Events.log', nMode := FOPEN_MODEAPPEND OR FOPEN_MODETEXT);
+	fbFilePuts : FB_FilePuts;
+	fbFileClose : FB_FileClose;
+	eWriteState : (FILE_OPEN_TRIGGER, FILE_OPEN, WAIT_FOR_EVENT, WRITE_EVENT_TRIGGER, WRITE_EVENT, FILE_CLOSE_TRIGGER, FILE_CLOSE, ERROR);
+	stEventWrittenToFile : ST_Event;
+	
+	CsvString : T_MaxString;
+END_VAR
+
+VAR_INPUT
+	FILE_CLOSE: INT;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[CASE eWriteState OF
+	FILE_OPEN_TRIGGER : 
+		fbFileOpen(bExecute := TRUE);
+		eWriteState := FILE_OPEN;
+
+	FILE_OPEN :
+		fbFileOpen(bExecute := FALSE);
+		IF fbFileOpen.bError THEN
+			eWriteState := ERROR;
+		ELSIF NOT fbFileOpen.bBusy AND fbFileOpen.hFile <> 0 THEN
+			eWriteState := WAIT_FOR_EVENT;
+		END_IF
+
+	WAIT_FOR_EVENT :
+		// Do nothing
+	
+	WRITE_EVENT_TRIGGER :
+		CsvString := CreateCsvString(stEvent := stEventWrittenToFile);
+		fbFilePuts(bExecute := TRUE,
+				   sLine := CsvString,
+				   hFile := fbFileOpen.hFile);
+		eWriteState := WRITE_EVENT;
+
+	WRITE_EVENT :
+		fbFilePuts(bExecute := FALSE);
+		IF fbFileOpen.bError THEN
+			eWriteState := ERROR;
+		ELSIF NOT fbFileOpen.bBusy THEN
+			eWriteState := FILE_CLOSE_TRIGGER;
+		END_IF
+		
+	FILE_CLOSE_TRIGGER :
+		fbFileClose(bExecute := TRUE,
+				   hFile := fbFileOpen.hFile);
+		eWriteState := FILE_CLOSE;
+
+	FILE_CLOSE :
+		fbFileClose(bExecute := FALSE);
+		IF fbFileClose.bError THEN
+			eWriteState := ERROR;
+		ELSIF NOT fbFileClose.bBusy THEN
+			eWriteState := FILE_OPEN_TRIGGER;
+		END_IF
+	
+	ERROR :
+		// Do nothing
+END_CASE]]></ST>
+    </Implementation>
+    <Method Name="CreateCsvString" Id="{537f89e6-8993-4926-99e8-16226a318588}">
+      <Declaration><![CDATA[METHOD PRIVATE CreateCsvString : T_MaxString
+VAR_INPUT
+	stEvent : REFERENCE TO ST_Event;
+END_VAR
+VAR
+	TempString : T_MaxString;
+	eEventSeverity: INT;
+	eEventIdentity: INT;
+	nEventIdentity: INT;
+	sEventText: STRING(255);
+	dTimeStamp: INT;
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[TempString := TO_STRING(stEvent.eEventType);
+TempString := CONCAT(STR1 := TempString, STR2 := ',');
+TempString := CONCAT(STR1 := TempString, STR2 := TO_STRING(stEvent.eEventSeverity));
+TempString := CONCAT(STR1 := TempString, STR2 := ',');
+TempString := CONCAT(STR1 := TempString, STR2 := TO_STRING(stEvent.nEventIdentity));
+TempString := CONCAT(STR1 := TempString, STR2 := ',');
+TempString := CONCAT(STR1 := TempString, STR2 := stEvent.sEventText);
+TempString := CONCAT(STR1 := TempString, STR2 := ',');
+TempString := CONCAT(STR1 := TempString, STR2 := TO_STRING(stEvent.dtTimeStamp));
+TempString := CONCAT(STR1 := TempString, STR2 := '$n');
+
+CreateCsvString := TempString;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="StoreEvent" Id="{c24ae98f-53da-4bba-9705-3af27c7c1fdd}">
+      <Declaration><![CDATA[METHOD StoreEvent
+VAR_INPUT
+	stEvent	: ST_EVENT;
+END_VAR
+]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[IF eWriteState = WAIT_FOR_EVENT THEN
+	eWriteState := WRITE_EVENT_TRIGGER;
+	stEventWrittenToFile := stEvent;
+END_IF]]></ST>
+      </Implementation>
+    </Method>
+    <LineIds Name="FB_CsvPersistantEventStorage">
+      <LineId Id="9" Count="0" />
+      <LineId Id="20" Count="0" />
+      <LineId Id="27" Count="0" />
+      <LineId Id="37" Count="0" />
+      <LineId Id="92" Count="0" />
+      <LineId Id="22" Count="0" />
+      <LineId Id="29" Count="2" />
+      <LineId Id="39" Count="0" />
+      <LineId Id="41" Count="0" />
+      <LineId Id="32" Count="0" />
+      <LineId Id="48" Count="0" />
+      <LineId Id="28" Count="0" />
+      <LineId Id="44" Count="1" />
+      <LineId Id="50" Count="0" />
+      <LineId Id="56" Count="0" />
+      <LineId Id="49" Count="0" />
+      <LineId Id="57" Count="0" />
+      <LineId Id="66" Count="0" />
+      <LineId Id="59" Count="0" />
+      <LineId Id="51" Count="0" />
+      <LineId Id="23" Count="0" />
+      <LineId Id="43" Count="0" />
+      <LineId Id="61" Count="3" />
+      <LineId Id="60" Count="0" />
+      <LineId Id="46" Count="0" />
+      <LineId Id="24" Count="0" />
+      <LineId Id="83" Count="2" />
+      <LineId Id="69" Count="0" />
+      <LineId Id="68" Count="0" />
+      <LineId Id="86" Count="2" />
+      <LineId Id="90" Count="1" />
+      <LineId Id="89" Count="0" />
+      <LineId Id="47" Count="0" />
+      <LineId Id="34" Count="1" />
+      <LineId Id="21" Count="0" />
+    </LineIds>
+    <LineIds Name="FB_CsvPersistantEventStorage.CreateCsvString">
+      <LineId Id="5" Count="0" />
+      <LineId Id="9" Count="2" />
+      <LineId Id="13" Count="1" />
+      <LineId Id="16" Count="0" />
+      <LineId Id="19" Count="1" />
+      <LineId Id="22" Count="0" />
+      <LineId Id="24" Count="0" />
+      <LineId Id="23" Count="0" />
+    </LineIds>
+    <LineIds Name="FB_CsvPersistantEventStorage.StoreEvent">
+      <LineId Id="7" Count="1" />
+      <LineId Id="10" Count="0" />
+      <LineId Id="9" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>
