@@ -1,0 +1,38 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.16">
+  <POU Name="MAIN" Id="{b5e63276-b8ef-4b0d-bba1-35f3777cf34b}" SpecialFunc="None">
+    <Declaration><![CDATA[PROGRAM MAIN
+VAR
+	EventBuffer : FB_EventBuffer;
+
+	AddEvent : BOOL;
+	stEventToAdd : ST_Event;
+	bEventToAddError : BOOL;
+	
+	ReadAndRemoveEvent : BOOL;
+	stLastReadEvent : ST_Event;
+	bReadAndRemoveEventError : BOOL;
+END_VAR
+]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[IF AddEvent THEN
+	EventBuffer.AddEvent(stEvent := stEventToAdd, bError => bEventToAddError);
+	AddEvent := FALSE;
+END_IF
+IF ReadAndRemoveEvent THEN
+	EventBuffer.GetAndRemoveEvent(stEvent => stLastReadEvent, bError => bReadAndRemoveEventError);
+	ReadAndRemoveEvent := FALSE;
+END_IF]]></ST>
+    </Implementation>
+    <LineIds Name="MAIN">
+      <LineId Id="2" Count="0" />
+      <LineId Id="16" Count="0" />
+      <LineId Id="19" Count="0" />
+      <LineId Id="17" Count="0" />
+      <LineId Id="20" Count="0" />
+      <LineId Id="24" Count="0" />
+      <LineId Id="23" Count="0" />
+      <LineId Id="22" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>

@@ -1,0 +1,60 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TcPlcObject Version="1.1.0.1" ProductVersion="3.1.4024.16">
+  <POU Name="FB_EventBuffer" Id="{de0f3272-4b86-4546-b37b-3f803e2b7e6c}" SpecialFunc="None">
+    <Declaration><![CDATA[FUNCTION_BLOCK FB_EventBuffer
+VAR
+	MemRingBuffer : FB_MemRingBuffer;
+	BufferArray : ARRAY[0..NUMBER_OF_BYTES_FOR_ALL_ST_EVENTS] OF BYTE;
+END_VAR
+VAR CONSTANT
+	SIZE_OF_ST_EVENT : UDINT := SIZEOF(ST_Event);
+	MAX_NUMBER_OF_ST_EVENTS : UDINT := 5;
+	NUMBER_OF_BYTES_FOR_ALL_ST_EVENTS : UDINT := SIZE_OF_ST_EVENT * MAX_NUMBER_OF_ST_EVENTS;
+END_VAR]]></Declaration>
+    <Implementation>
+      <ST><![CDATA[]]></ST>
+    </Implementation>
+    <Method Name="AddEvent" Id="{9b4cca31-c5d6-478a-af38-29a048e47d9e}">
+      <Declaration><![CDATA[METHOD PUBLIC AddEvent
+VAR_INPUT
+	stEvent : REFERENCE TO ST_Event;
+END_VAR
+VAR_OUTPUT
+	bError : BOOL;
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[MemRingBuffer.A_AddTail(pWrite := ADR(stEvent),
+						cbWrite := SIZEOF(stEvent),
+						pBuffer := ADR(BufferArray),
+						cbBuffer := SIZEOF(BufferArray));
+bError := NOT MemRingBuffer.bOk;]]></ST>
+      </Implementation>
+    </Method>
+    <Method Name="GetAndRemoveEvent" Id="{c0018906-b0c8-4301-9564-2e459a772fce}">
+      <Declaration><![CDATA[METHOD GetAndRemoveEvent
+VAR_OUTPUT
+	stEvent : ST_Event;
+	bError : BOOL;
+END_VAR]]></Declaration>
+      <Implementation>
+        <ST><![CDATA[MemRingBuffer.A_RemoveHead(pRead := ADR(stEvent),
+						  cbRead := SIZEOF(stEvent),
+						  pBuffer := ADR(BufferArray),
+						  cbBuffer := SIZEOF(BufferArray));
+bError := NOT MemRingBuffer.bOk;]]></ST>
+      </Implementation>
+    </Method>
+    <LineIds Name="FB_EventBuffer">
+      <LineId Id="9" Count="0" />
+    </LineIds>
+    <LineIds Name="FB_EventBuffer.AddEvent">
+      <LineId Id="5" Count="0" />
+      <LineId Id="7" Count="1" />
+      <LineId Id="11" Count="1" />
+    </LineIds>
+    <LineIds Name="FB_EventBuffer.GetAndRemoveEvent">
+      <LineId Id="7" Count="3" />
+      <LineId Id="5" Count="0" />
+    </LineIds>
+  </POU>
+</TcPlcObject>
